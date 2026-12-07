@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pharmacy Inventory — Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">✚</span>
+    <div>
+      <h1>Green Cross Pharmacy</h1>
+      <p>Inventory System — Demo</p>
+    </div>
+  </div>
+  <button id="resetBtn" class="btn btn-ghost" type="button">Reset demo data</button>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button type="button" data-tab="dashboard" class="tab active">Dashboard</button>
+  <button type="button" data-tab="medicines" class="tab">Medicines</button>
+  <button type="button" data-tab="stock" class="tab">Stock</button>
+  <button type="button" data-tab="sales" class="tab">Sales</button>
+  <button type="button" data-tab="suppliers" class="tab">Suppliers</button>
+  <button type="button" data-tab="reports" class="tab">Reports</button>
+</nav>
+
+<main>
+  <!-- Dashboard -->
+  <section id="tab-dashboard" class="panel active">
+    <h2>Today at a glance</h2>
+    <div class="cards">
+      <div class="card"><span class="card-label">Medicines</span><strong id="statMedicines">0</strong></div>
+      <div class="card"><span class="card-label">Stock value</span><strong id="statValue">0 ETB</strong></div>
+      <div class="card warn"><span class="card-label">Low stock</span><strong id="statLow">0</strong></div>
+      <div class="card danger"><span class="card-label">Expiring soon</span><strong id="statExpiring">0</strong></div>
+      <div class="card ok"><span class="card-label">Sales total</span><strong id="statSales">0 ETB</strong></div>
+    </div>
+
+    <div class="two-col">
+      <div class="box">
+        <h3>⚠ Needs attention</h3>
+        <ul id="alertsList" class="alerts"></ul>
+      </div>
+      <div class="box">
+        <h3>Recent sales</h3>
+        <ul id="recentSales" class="list"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Medicines -->
+  <section id="tab-medicines" class="panel">
+    <div class="panel-head">
+      <h2>Medicines</h2>
+      <button class="btn btn-primary" type="button" id="addMedicineBtn">+ Add medicine</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="medSearch" placeholder="Search by name or batch…" aria-label="Search medicines">
+      <select id="medCategory" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Medicine</th><th>Category</th><th>Price</th><th>Stock</th><th>Expiry</th><th>Supplier</th><th></th></tr></thead>
+        <tbody id="medTable"></tbody>
+      </table>
+    </div>
+    <p class="hint" id="medCount"></p>
+  </section>
+
+  <!-- Stock -->
+  <section id="tab-stock" class="panel">
+    <div class="panel-head">
+      <h2>Stock</h2>
+      <button class="btn btn-primary" type="button" id="adjustStockBtn">Stock in / out</button>
+    </div>
+    <div class="two-col">
+      <div class="box">
+        <h3>Low stock</h3>
+        <ul id="lowStockList" class="list"></ul>
+      </div>
+      <div class="box">
+        <h3>Expiring soon (90 days)</h3>
+        <ul id="expiringList" class="list"></ul>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Stock history</h3>
+      <ul id="stockLog" class="list"></ul>
+    </div>
+  </section>
+
+  <!-- Sales -->
+  <section id="tab-sales" class="panel">
+    <div class="panel-head">
+      <h2>Sales</h2>
+      <button class="btn btn-primary" type="button" id="addSaleBtn">+ Record a sale</button>
+    </div>
+    <p class="hint">Selling takes the quantity out of stock. You cannot sell more than you have.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Medicine</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+        <tbody id="salesTable"></tbody>
+      </table>
+    </div>
+    <p class="total-line">Total sales: <strong id="salesTotal">0 ETB</strong></p>
+  </section>
+
+  <!-- Suppliers -->
+  <section id="tab-suppliers" class="panel">
+    <div class="panel-head">
+      <h2>Suppliers</h2>
+      <button class="btn btn-primary" type="button" id="addSupplierBtn">+ Add supplier</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Medicines supplied</th><th></th></tr></thead>
+        <tbody id="supplierTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Reports -->
+  <section id="tab-reports" class="panel">
+    <h2>Reports</h2>
+    <div class="two-col">
+      <div class="box">
+        <h3>Stock value by category</h3>
+        <ul id="reportCategory" class="list"></ul>
+      </div>
+      <div class="box">
+        <h3>Top-selling medicines</h3>
+        <ul id="reportTop" class="list"></ul>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Totals</h3>
+      <p id="reportTotals"></p>
+    </div>
+  </section>
+</main>
+
+<!-- Medicine form -->
+<div class="modal" id="medicineModal" hidden>
+  <form class="modal-box" id="medicineForm">
+    <h3 id="medicineFormTitle">Add medicine</h3>
+    <input type="hidden" id="medId">
+    <label>Name <input required id="medName" placeholder="e.g. Paracetamol 500mg"></label>
+    <label>Category
+      <select required id="medCat">
+        <option value="">Choose…</option>
+        <option>Pain Relief</option><option>Antibiotics</option><option>Vitamins</option>
+        <option>First Aid</option><option>Digestive</option><option>Skin Care</option>
+        <option>Cold &amp; Flu</option><option>Other</option>
+      </select>
+    </label>
+    <div class="row">
+      <label>Price (ETB) <input required type="number" min="0" step="0.01" id="medPrice"></label>
+      <label>Stock <input required type="number" min="0" step="1" id="medStock"></label>
+    </div>
+    <div class="row">
+      <label>Low-stock level <input required type="number" min="0" step="1" id="medLow"></label>
+      <label>Expiry date <input required type="date" id="medExpiry"></label>
+    </div>
+    <label>Batch <input id="medBatch" placeholder="e.g. B-2026-014"></label>
+    <label>Supplier
+      <select id="medSupplier"><option value="">— No supplier —</option></select>
+    </label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save medicine</button>
+    </div>
+  </form>
+</div>
+
+<!-- Stock form -->
+<div class="modal" id="stockModal" hidden>
+  <form class="modal-box" id="stockForm">
+    <h3>Stock in / out</h3>
+    <label>Medicine <select required id="stockMed"></select></label>
+    <label>Type
+      <select id="stockType"><option value="in">Stock in (received)</option><option value="out">Stock out (damaged / returned)</option></select>
+    </label>
+    <label>Quantity <input required type="number" min="1" step="1" id="stockQty"></label>
+    <label>Note <input id="stockNote" placeholder="e.g. New delivery"></label>
+    <p class="hint" id="stockHint"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+
+<!-- Sale form -->
+<div class="modal" id="saleModal" hidden>
+  <form class="modal-box" id="saleForm">
+    <h3>Record a sale</h3>
+    <label>Medicine <select required id="saleMed"></select></label>
+    <label>Quantity <input required type="number" min="1" step="1" id="saleQty" value="1"></label>
+    <p class="hint" id="saleHint"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Record sale</button>
+    </div>
+  </form>
+</div>
+
+<!-- Supplier form -->
+<div class="modal" id="supplierModal" hidden>
+  <form class="modal-box" id="supplierForm">
+    <h3 id="supplierFormTitle">Add supplier</h3>
+    <input type="hidden" id="supId">
+    <label>Name <input required id="supName" placeholder="e.g. Ethio Pharma PLC"></label>
+    <label>Phone <input id="supPhone" placeholder="e.g. +251 911 234 567"></label>
+    <label>Email <input type="email" id="supEmail" placeholder="e.g. sales@example.com"></label>
+    <label>Address <input id="supAddress" placeholder="e.g. Addis Ababa"></label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary">Save supplier</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
